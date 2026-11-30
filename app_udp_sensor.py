@@ -5,6 +5,47 @@ import argparse
 import json 
 import socket
 
+def mod_trama(trama: dict)-> dict:
+
+    #actualizacion de "seq"
+    trama["seq"] += 1 
+
+    #actualizacion de "timestamp"
+    trama["timestamp"] = datetime.now().isoformat()
+
+    #actualizacion de "battery", "temp_motor" y "pos_x", "pos_y" en funcion del estado del robot
+    if trama["status"] == "CHARGING":
+        trama["battery"] = min(trama["battery"] + 2, 100)
+    elif trama["status"] == "MOVING":
+        trama["battery"] = max(trama["battery"] - 2, 0)
+        movex = random.randint(-1, 1)
+        movey = random.randint(-1, 1)
+        if trama["pos_x"] + movex >= 0 and trama["pos_x"] + movex <= 10:
+            trama["pos_x"] += movex
+        if trama["pos_y"] + movey >= 0 and trama["pos_y"] + movey <= 10:
+            trama["pos_y"] += movey
+
+        vtemp = random.choice([-0.15, 0.40])
+        if(trama["temp_motor"] + vtemp >= 30 and trama["temp_motor"] + vtemp <= 45):
+            trama["temp_motor"] = round(trama["temp_motor"] + vtemp, 2) #se anade round para evitar problemas de precision
+    else: #status = "IDLE"
+        if trama["temp_motor"] - 0.25 >= 30:
+            trama["temp_motor"] -= 0.25
+
+    #actualizacion de "status" en funcion del nivel de bateria y de la probabilidad de cambio de estado (0.2 para IDLe)
+    if trama["battery"] < 15:
+        trama["status"] = "CHARGING"
+    elif trama["status"] == "CHARGING" and trama["battery"] >= 95:
+        trama["status"] = "MOVING"
+    #seleccion MOVING o IDLE con probabilidad de 0.8 y 0.2 respectivamente
+    if trama["status"] == "MOVING" or trama["status"] == "IDLE":
+        if random.random() < 0.2:
+            trama["status"] = "IDLE"
+        else:
+            trama["status"] = "MOVING"
+
+    return trama
+
 if __name__ == "__main__":
     #recogida de argumentos de la linea de comandos
     parser = argparse.ArgumentParser(description="Servidor UDP simulador de sensor (EOII)") 
@@ -23,59 +64,25 @@ if __name__ == "__main__":
     #Inicialización de variables
     random.seed(datetime.now().timestamp())
     n_iter = 0
-    posx, posy = 5, 5
-    battery = 100
-    temp_motor = 35
-    status = "MOVING" #Modo de operación que informa el robot: MOVING, IDLE o CHARGING 
+    trama = {
+        "robot_id": "ROBOT_AGV_01",
+        "seq": -1,
+        "timestamp": None,
+        "pos_x": 5, 
+        "pos_y": 5, 
+        "battery": 100,
+        "temp_motor": 35,
+        "status": "MOVING"
+    }
     #Fin inicialización de variables
 
     while n_iter < args.num_iter or args.num_iter == 0:
         time_before = time.time()
-        #inicio generacion de datos
-        if status == "CHARGING":
-            battery = min(battery + 2, 100)
-        elif status == "MOVING":
-            battery = max(battery - 2, 0)
-            movex = random.randint(-1, 1)
-            movey = random.randint(-1, 1)
-            if posx + movex >= 0 and posx + movex <= 10:
-                posx += movex
-            if posy + movey >= 0 and posy + movey <= 10:
-                posy += movey
 
-            vtemp = random.choice([-0.15, 0.40])
-            if(temp_motor + vtemp >= 30 and temp_motor + vtemp <= 45):
-                temp_motor += vtemp
-        else: #status = "IDLE"
-            if temp_motor - 0.25 >= 30:
-                temp_motor -= 0.25
-
-
-        message = {
-            "robot_id": "ROBOT_AGV_01",
-            "seq": n_iter,
-            "timestamp": datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
-            "pos_x": round(posx, 2), 
-            "pos_y": round(posy, 2), 
-            "battery": battery,
-            "temp_motor": round(temp_motor, 2),
-            "status": status
-        }
-
-        if battery < 15:
-            status = "CHARGING"
-        elif status == "CHARGING" and battery >= 95:
-            status = "MOVING"
-        #seleccion MOVING o IDLE con probabilidad de 0.8 y 0.2 respectivamente
-        if status == "MOVING" or status == "IDLE":
-            if random.random() < 0.2:
-                status = "IDLE"
-            else:
-                status = "MOVING"
-        #fin generacion de datos aleatorios
+        trama = mod_trama(trama)
 
         #Inicio envio del json codificado en UTF-8
-        message_json = json.dumps(message)
+        message_json = json.dumps(trama)
         udp_socket.sendto(message_json.encode('utf-8'), server_address)
         #Fin envio de datos
         n_iter += 1
