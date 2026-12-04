@@ -1,4 +1,5 @@
 import time
+import argparse
 from asyncua.sync import Server
 from asyncua import ua
 
@@ -50,7 +51,7 @@ def run_opcua_server(port=4840, runtime_sec=0):
     # cerrar conexion
         server.stop()
 
-if __name__ == "main":
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Servidor OPC UA del sistema AGV (EOII)")
     parser.add_argument("--port", type=int, default=4840, help="Puerto TCP del servidor OPC UA")
     parser.add_argument("--runtime", type=int, default=0, help="Segundos activo (0 = hasta Ctrl+C)")
