@@ -17,7 +17,7 @@ def join_ack(message, ack):
 
     try:
         message_dict = json.loads(message.decode('utf-8'))
-        ack_dict = json.loads(ack.decode('utf-8'))
+        ack_dict = json.loads(ack)
         combined = {**message_dict, **ack_dict}
         return (json.dumps(combined)).encode("utf-8")
     except json.JSONDecodeError:
@@ -52,6 +52,7 @@ if __name__ == "__main__":
 
 
 
+    lector = tcp_socket.makefile("r", encoding="utf-8")
     i = 0
     while args.num_iter == 0 or i < args.num_iter:
         message = message_udp(udp_socket)
@@ -59,13 +60,11 @@ if __name__ == "__main__":
 
         # Send the message to TCP server
         tcp_socket.sendall((message.decode('utf-8') + '\n').encode('utf-8'))
-        print(f"Sent message to TCP server: {message}")
-        lector = tcp_socket.makefile("r", encoding="utf-8") 
-        for linea in lector:   # una iteración por línea completa 
-            ack = linea   # cada línea es una trama JSON 
-            print(f"[{i}]Received ACK from TCP server")
-            combined_message = join_ack(message, ack)
-                    # Publish the message to MQTT broker
-            mqtt_client.publish(args.mqtt_topic, combined_message)
-            print(f"[{i}]Published message to MQTT broker: {combined_message}")
-            i += 1    
+        print(f"[{i}]Sent message to TCP server")
+        ack = lector.readline()
+        print(f"[{i}]Received ACK from TCP server")
+        combined_message = join_ack(message, ack)
+        # Publish the message to MQTT broker
+        mqtt_client.publish(args.mqtt_topic, combined_message)
+        print(f"[{i}]Published message to MQTT broker: {combined_message}")
+        i += 1
