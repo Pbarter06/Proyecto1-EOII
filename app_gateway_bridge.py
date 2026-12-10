@@ -16,10 +16,10 @@ def message_udp(socket):
 def join_ack(message, ack):
 
     try:
-        message_dict = json.loads(message.decode("utf-8"))
-        ack_dict = json.loads(ack.decode("utf-8"))
+        message_dict = json.loads(message.decode('utf-8'))
+        ack_dict = json.loads(ack.decode('utf-8'))
         combined = {**message_dict, **ack_dict}
-        return json.dumps(combined).encode("utf-8")
+        return (json.dumps(combined)).encode("utf-8")
     except json.JSONDecodeError:
         print("Error decoding JSON from message or ACK")
         return None
@@ -48,24 +48,24 @@ if __name__ == "__main__":
     mqtt_client = mqtt.Client()
     mqtt_client.connect(args.common_host, args.mqtt_port, 60)
 
-    #Conexion con opcua
+    #TODO: Conexion con opcua
+
+
+
     i = 0
     while args.num_iter == 0 or i < args.num_iter:
         message = message_udp(udp_socket)
-        print(f"Received UDP message: {message}")
+        print(f"[{i}]Received UDP message")
 
         # Send the message to TCP server
-        #TODO: Implementar lo de coger los mensajes completos con \n y tal
-        tcp_socket.sendall(message)
+        tcp_socket.sendall((message.decode('utf-8') + '\n').encode('utf-8'))
         print(f"Sent message to TCP server: {message}")
-        ack = tcp_socket.recv(1024)
-        print(f"Received ACK from TCP server: {ack}")
-        combined_message = join_ack(message, ack)
-
-
-        # Publish the message to MQTT broker
-        mqtt_client.publish(args.mqtt_topic, combined_message)
-        print(f"Published message to MQTT broker: {combined_message}")
-
-        i += 1
-    
+        lector = tcp_socket.makefile("r", encoding="utf-8") 
+        for linea in lector:   # una iteración por línea completa 
+            ack = linea   # cada línea es una trama JSON 
+            print(f"[{i}]Received ACK from TCP server")
+            combined_message = join_ack(message, ack)
+                    # Publish the message to MQTT broker
+            mqtt_client.publish(args.mqtt_topic, combined_message)
+            print(f"[{i}]Published message to MQTT broker: {combined_message}")
+            i += 1    
