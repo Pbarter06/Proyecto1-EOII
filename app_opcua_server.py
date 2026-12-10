@@ -13,7 +13,7 @@ def run_opcua_server(port=4840, runtime_sec=0):
     idx = server.register_namespace(uri)
     print(f"Espacio de nombres registrado: {uri} con índice: {idx}")
 
-    # Espacio de direcciones --------------------------------------
+# Espacio de direcciones --------------------------------------
 
     #PLANTA INDUSTRIAL 
     obj_planta = server.nodes.objects.add_object(idx, "PlantaIndustrial")
@@ -37,6 +37,7 @@ def run_opcua_server(port=4840, runtime_sec=0):
     rob1_temp_motor.set_writable()
     rob1_estado.set_writable()
     
+# FIN Espacio de direcciones --------------------------------------
 
     server.start()
 
