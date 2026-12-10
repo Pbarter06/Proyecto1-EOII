@@ -88,7 +88,7 @@ if __name__ == "__main__":
             combined_message = join_ack(message, ack)
             # Publish the message to MQTT broker
             mqtt_client.publish(args.mqtt_topic, combined_message)
-            print(f"[{i}]Published message to MQTT broker: {combined_message}")
+            print(f"[{i}]Published message to MQTT broker \n")
 
             # Escritura en OPC UA ---------------------
             if opcua_client is not None and nodos_opcua:
