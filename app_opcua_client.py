@@ -1,10 +1,14 @@
 
+import argparse
+import math
+import random
 import time
+
 from asyncua.sync import Client
 
 def run_opcua_client(port = 4840, num_iter = 360):
 
-    uri: "urn:freeopcua:python:server"
+    uri = "urn:freeopcua:python:server"
     estados_leidos = []
     estado_anterior = None
 
@@ -51,6 +55,8 @@ def run_opcua_client(port = 4840, num_iter = 360):
                 f"Pos=({pos_x:.2f}, {pos_y:.2f}) | Bat={bateria:.1f}% | "
                 f"TempMotor={temp_motor:.1f}°C | Estado={estado}{marca_alarma}"
             )
+            iteracion += 1
+            time.sleep(1)
 
 
 if __name__ == "__main__":
