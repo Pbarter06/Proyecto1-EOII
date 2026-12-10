@@ -26,11 +26,11 @@ def join_ack(message, ack):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Bridge between different protocols")
-    parser.add_argument("--common-host", default="127.0.0.1", help="Common host")
-    parser.add_argument("--udp-port", default=3000, help="UDP server port")
-    parser.add_argument("--udp-port", type=int, default=5000, help="UDP server port")
+    parser.add_argument("--common-host", type=str, default="127.0.0.1", help="Common host")
+    parser.add_argument("--udp-port", type=int, default=3000, help="UDP server port")
+    parser.add_argument("--tcp-port", type=int, default=5000, help="TCP server port")
     parser.add_argument("--mqtt-port", type=int, default=1883, help="MQTT broker port")
-    parser.add_argument("--mqtt-topic", default="planta1/celda1/robots/telemetria", help="MQTT topic")
+    parser.add_argument("--mqtt-topic", type=str, default="planta1/celda1/robots/telemetria", help="MQTT topic")
     parser.add_argument("--num-iter", type=int, default=360, help="Number of iterations for testing")
     #Falta el opcua
 
@@ -42,7 +42,7 @@ if __name__ == "__main__":
 
     #conexion con tcp
     tcp_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    tcp_socket.connect((args.common_host, args.mqtt_port))
+    tcp_socket.connect((args.common_host, args.tcp_port))
 
     #conexion con mqtt
     mqtt_client = mqtt.Client()

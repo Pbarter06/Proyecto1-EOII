@@ -56,6 +56,7 @@ class MultithreadedTCPApp:
                         "server_status": server_status
                     }
                     send_json(conn, ACK)
+                    print("Mensaje recibido y enviado")
                 
                 except json.JSONDecodeError:
                     NACK = {
