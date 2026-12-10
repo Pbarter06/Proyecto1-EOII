@@ -2,9 +2,9 @@ import paho.mqtt.client as mqtt
 import json 
 import argparse
 import socket
-#from asyncua.sync import Client
-# from asyncua.sync import Server
-# from asyncua import ua
+from asyncua.sync import Client
+from asyncua.sync import Server
+from asyncua import ua
 
 def message_udp(socket):
 
@@ -32,7 +32,7 @@ if __name__ == "__main__":
     parser.add_argument("--mqtt-port", type=int, default=1883, help="MQTT broker port")
     parser.add_argument("--mqtt-topic", type=str, default="planta1/celda1/robots/telemetria", help="MQTT topic")
     parser.add_argument("--num-iter", type=int, default=360, help="Number of iterations for testing")
-    #Falta el opcua
+    parser.add_argument("--opcua-port", type=int, default=4840, help="OPCUA server port" )
 
     args = parser.parse_args()
 
@@ -48,8 +48,9 @@ if __name__ == "__main__":
     mqtt_client = mqtt.Client()
     mqtt_client.connect(args.common_host, args.mqtt_port, 60)
 
-    #TODO: Conexion con opcua
-
+    #Conexion con opcua Server: Bridge --> write --> OPCUA Server
+    opcua_server = Server()
+    opcua_server.set_endpoint(args.common_host, args.opcua_port)
 
 
     lector = tcp_socket.makefile("r", encoding="utf-8")

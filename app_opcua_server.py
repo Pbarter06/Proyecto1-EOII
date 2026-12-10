@@ -6,7 +6,7 @@ from asyncua import ua
 def run_opcua_server(port=4840, runtime_sec=0):
     # configuramos el servidor
     server = Server()
-    server.set_endpoint("opc.tcp://127.0.0.1:4840/freeopcua/server/")
+    server.set_endpoint(f"opc.tcp://127.0.0.1:{port}/freeopcua/server/")
 
     # configuramos nuestro namespace
     uri = "urn:freeopcua:python:server"

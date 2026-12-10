@@ -56,7 +56,7 @@ def run_opcua_client(port = 4840, num_iter = 360):
                 f"TempMotor={temp_motor:.1f}°C | Estado={estado}{marca_alarma}"
             )
             iteracion += 1
-            time.sleep(1)
+            time.sleep(0.5)
 
 
 if __name__ == "__main__":
