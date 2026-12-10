@@ -4,8 +4,8 @@ import argparse
 import threading
 import time
 from app_udp_sensor import mod_trama
- 
- 
+
+
 def run_mqtt_demo(broker, port, count, topic_base):
     mensajes_recibidos = []
     cont_alarmas = {"alarmas": 0}
