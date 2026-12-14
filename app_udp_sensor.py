@@ -16,6 +16,7 @@ def mod_trama(trama: dict)-> dict:
     #actualizacion de "battery", "temp_motor" y "pos_x", "pos_y" en funcion del estado del robot
     if trama["status"] == "CHARGING":
         trama["battery"] = min(trama["battery"] + 2, 100)
+        trama["temp_motor"] = max(trama["temp_motor"] - 0.1, 30)
     elif trama["status"] == "MOVING":
         trama["battery"] = max(trama["battery"] - 2, 0)
         movex = random.randint(-1, 1)
@@ -25,7 +26,7 @@ def mod_trama(trama: dict)-> dict:
         if trama["pos_y"] + movey >= 0 and trama["pos_y"] + movey <= 10:
             trama["pos_y"] += movey
 
-        vtemp = random.choice([-0.15, 0.40])
+        vtemp = random.choice([-0.15, 0.35])
         if(trama["temp_motor"] + vtemp >= 30 and trama["temp_motor"] + vtemp <= 45):
             trama["temp_motor"] = round(trama["temp_motor"] + vtemp, 2) #se anade round para evitar problemas de precision
     else: #status = "IDLE"
