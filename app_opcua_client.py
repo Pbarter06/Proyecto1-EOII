@@ -12,7 +12,7 @@ def run_opcua_client(port = 4840, num_iter = 360):
     estados_leidos = []
     estado_anterior = None
 
-    with Client("opc.tcp://127.0.0.1:4840/freeopcua/server/") as client:
+    with Client("opc.tcp://127.0.0.1:{port}/freeopcua/server/") as client:
         client.load_data_type_definitions()
         print("Objects node is: ", client.nodes.objects)
         print("Children of root are: ", client.nodes.root.get_children())
@@ -57,6 +57,7 @@ def run_opcua_client(port = 4840, num_iter = 360):
             )
             iteracion += 1
             time.sleep(0.5)
+    return estados_leidos
 
 
 if __name__ == "__main__":
