@@ -97,4 +97,4 @@ if __name__ == "__main__":
     # los valores quedan en args.port, args.scada_port y args.num_iter 
     args = parser.parse_args() 
 
-    run_udp_sensor(port=args.port, iterations=args.num_iter, scada_port=args.scada_port, period=args.period)
+    run_udp_sensor(port=args.port, num_iter=args.num_iter, scada_port=args.scada_port, period=args.period)
