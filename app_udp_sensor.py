@@ -30,8 +30,10 @@ def mod_trama(trama: dict)-> dict:
         if(trama["temp_motor"] + vtemp >= 30 and trama["temp_motor"] + vtemp <= 45):
             trama["temp_motor"] = round(trama["temp_motor"] + vtemp, 2) #se anade round para evitar problemas de precision
     else: #status = "IDLE"
-        if trama["temp_motor"] - 0.25 >= 30:
-            trama["temp_motor"] -= 0.25
+        
+        if trama["temp_motor"] - 0.15 >= 30:
+            trama["temp_motor"] -= 0.15
+        
 
     #actualizacion de "status" en funcion del nivel de bateria y de la probabilidad de cambio de estado (0.2 para IDLe)
     if trama["battery"] < 15:
@@ -79,6 +81,8 @@ def run_udp_sensor(port=3000, num_iter=360, scada_port= 0, period=0.5):
             #Inicio envio del json codificado en UTF-8
             message_json = json.dumps(trama)
             udp_socket.sendto(message_json.encode('utf-8'), server_address)
+            if scada_address:
+                udp_socket.sendto(message_json.encode('utf-8'), scada_address)
             #Fin envio de datos
             n_iter += 1
             time_after = time.time()
