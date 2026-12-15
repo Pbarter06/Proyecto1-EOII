@@ -58,7 +58,7 @@ class DataGatewayBridge:
             self.tcp_reader = None
 
     def _connect_opcua(self):
-        opcua_url = f"opc.tcp://{self.host}:{self.opcua_port}"
+        opcua_url = f"opc.tcp://{self.host}:{self.opcua_port}/freeopcua/server/"
         try:
             client = Client(opcua_url)
             client.connect()
@@ -120,7 +120,7 @@ class DataGatewayBridge:
             return
         try:
             payload_bytes = json.dumps(payload_dict).encode("utf-8")
-            info = self.mqtt_client.publish(self.mqtt_topic, payload_bytes)
+            info = self.mqtt_client.publish(self.mqtt_topic, payload_bytes, qos=1)
             if info.rc != mqtt.MQTT_ERR_SUCCESS:
                 print(f"[MQTT] Aviso: No se pudo publicar (código {info.rc}).")
         except Exception as e:

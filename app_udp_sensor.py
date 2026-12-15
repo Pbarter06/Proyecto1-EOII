@@ -47,15 +47,10 @@ def mod_trama(trama: dict)-> dict:
 
     return trama
 
-if __name__ == "__main__":
-    #recogida de argumentos de la linea de comandos
-    parser = argparse.ArgumentParser(description="Servidor UDP simulador de sensor (EOII)") 
-    parser.add_argument("--port", type=int, default=3000, help="Puerto UDP de conexion") 
-    parser.add_argument("--scada-port", type=int, default=3001, help="Puerto UDP de conexion") #futura implementacion
-    parser.add_argument("--num-iter", type=int, default=360, help="Tramas por sensor (0 = sin fin)")
-    parser.add_argument("--period", type=float, default=0.5, help="Segundos entre envíos, 0.5 por defecto") 
-    # los valores quedan en args.port, args.scada_port y args.num_iter 
-    args = parser.parse_args() 
+def run_udp_sensor(port=3000, num_iter=360, scada_port= 0, period=0.5):
+    udp_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    server_address = ('127.0.0.1', port)
+    scada_address = ('127.0.0.1', scada_port) if scada_port > 0 else None
 
     #Inicio conexion puerto UDP
     udp_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -76,18 +71,30 @@ if __name__ == "__main__":
         "status": "MOVING"
     }
     #Fin inicialización de variables
+    try: 
+        while n_iter < args.num_iter or args.num_iter == 0:
+            time_before = time.time()
+            trama = mod_trama(trama)
 
-    while n_iter < args.num_iter or args.num_iter == 0:
-        time_before = time.time()
+            #Inicio envio del json codificado en UTF-8
+            message_json = json.dumps(trama)
+            udp_socket.sendto(message_json.encode('utf-8'), server_address)
+            #Fin envio de datos
+            n_iter += 1
+            time_after = time.time()
+            time.sleep(max(0, args.period - (time_after - time_before)))
+    finally:
+        udp_socket.close()
 
-        trama = mod_trama(trama)
+if __name__ == "__main__":
 
-        #Inicio envio del json codificado en UTF-8
-        message_json = json.dumps(trama)
-        udp_socket.sendto(message_json.encode('utf-8'), server_address)
-        #Fin envio de datos
-        n_iter += 1
-        time_after = time.time()
-        time.sleep(max(0, args.period - (time_after - time_before)))
+    #recogida de argumentos de la linea de comandos
+    parser = argparse.ArgumentParser(description="Servidor UDP simulador de sensor (EOII)") 
+    parser.add_argument("--port", type=int, default=3000, help="Puerto UDP de conexion") 
+    parser.add_argument("--scada-port", type=int, default=0, help="Puerto UDP de conexion")
+    parser.add_argument("--num-iter", type=int, default=360, help="Tramas por sensor (0 = sin fin)")
+    parser.add_argument("--period", type=float, default=0.5, help="Segundos entre envíos, 0.5 por defecto") 
+    # los valores quedan en args.port, args.scada_port y args.num_iter 
+    args = parser.parse_args() 
 
-    udp_socket.close()
+    run_udp_sensor(port=args.port, iterations=args.num_iter, scada_port=args.scada_port, period=args.period)
