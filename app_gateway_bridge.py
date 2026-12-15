@@ -14,7 +14,7 @@ class DataGatewayBridge:
         self.mqtt_port = mqtt_port
         self.opcua_port = opcua_port
 
-        self.mqtt_topic = "planta1/celda1/robots/AGV01"
+        self.mqtt_topic = "planta1/celda1/robots/telemetria"
         self.opcua_uri = "urn:freeopcua:python:server"
 
         self.udp_socket = None
